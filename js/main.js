@@ -821,10 +821,14 @@
     var pageLoaded = Date.now();
     var csrfToken = null;
     var tokenRequested = false;
+    // Vercel cannot run contact.php, so it posts to the Node function instead
+    // and has no CSRF token to fetch. Hostinger keeps using contact.php.
+    var onVercel = window.location.hostname.slice(-11) === ".vercel.app";
+    var endpoint = onVercel ? "/api/contact" : "contact.php";
 
     // Ask the server for a CSRF token once, lazily, on first interaction.
     function fetchToken() {
-      if (csrfToken || tokenRequested || !window.fetch) return;
+      if (onVercel || csrfToken || tokenRequested || !window.fetch) return;
       tokenRequested = true;
       fetch("contact.php?csrf=1", { credentials: "same-origin", headers: { Accept: "application/json" } })
         .then(function (r) { return r.json(); })
@@ -913,7 +917,6 @@
 
       // URL-encoded body works across Vercel Node serverless and native PHP without multipart parsing issues
       var payload = new URLSearchParams(formData);
-      var endpoint = window.location.hostname.includes("vercel.app") ? "/api/contact" : "contact.php";
 
       fetch(endpoint, {
         method: "POST",
