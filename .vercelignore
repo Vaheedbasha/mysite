@@ -1,0 +1,17 @@
+# Files Vercel must never upload or serve.
+# Vercel does not run PHP or read .htaccess, so anything here would be
+# downloadable as plain text. The contact form on Vercel uses api/contact.js.
+
+# Secrets and the PHP mailer (Hostinger only)
+includes/
+contact.php
+.env
+.env.*
+.dev.vars
+
+# Server config and docs that are not part of the site
+.htaccess
+README.md
+images/projects/README.md
+tools/
+.claude/
