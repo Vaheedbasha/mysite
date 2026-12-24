@@ -64,7 +64,7 @@ const caseStudy = (p) => `
 <dialog class="case" id="case-${p.slug}" aria-labelledby="case-title-${p.slug}">
   <div class="case-body">
     <button class="case-close" type="button" data-close aria-label="Close case study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <div class="case-shot">${shot(p, "(min-width: 760px) 360px, 92vw", `${p.name} home screen`)}</div>
+    <div class="case-shot">${shot(p, "(min-width: 760px) 304px, 88px", `${p.name} home screen`)}</div>
     <div class="case-intro">
     <p class="kind">${esc(p.kind)}</p>
     <h2 id="case-title-${p.slug}">${esc(p.name)}</h2>

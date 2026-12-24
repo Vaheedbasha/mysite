@@ -296,28 +296,58 @@ form .btn { width: 100%; }
 .site-footer a:hover { color: var(--ink); }
 
 /* Case study window: picture and title beside the story, stacked on phones */
-.case { width: min(52rem, 100vw - 2.5rem); max-width: none; max-height: min(38rem, 74dvh); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); overscroll-behavior: contain; }
+.case { width: min(50rem, 100vw - 2.5rem); max-width: none; max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); overscroll-behavior: contain; }
 .case::backdrop { background: rgb(5 5 6 / 0.8); }
-.case-body { position: relative; padding: 1.1rem; }
-.case-shot img { width: 100%; aspect-ratio: 2.3; object-fit: cover; object-position: top; border-radius: 12px; }
-.case .kind { margin-top: 1rem; }
-.case h2 { margin-block: 0.15rem 0.85rem; font-size: 1.5rem; letter-spacing: -0.025em; line-height: 1.15; }
-.case .btn { min-height: 2.75rem; padding-inline: 1.25rem; font-size: 0.9375rem; }
-.case dl { margin-top: 1rem; }
-.case dl div { padding-block: 0.75rem; border-top: 1px solid var(--line); }
-.case dt { font-size: 0.9375rem; font-weight: 700; }
-.case dd { margin: 0; color: var(--mute); font-size: 0.9375rem; line-height: 1.5; }
-.case-close { position: sticky; float: right; z-index: 2; top: 0.6rem; margin: 0.5rem 0.5rem -3.25rem 0; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; background: #111113; color: #f6f3ee; }
-.case-close svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-@media (min-width: 47.5rem) {
-  .case-body { display: grid; grid-template-columns: 21rem 1fr; grid-template-rows: auto 1fr; column-gap: 1.75rem; padding: 1.4rem; }
+.case-body { position: relative; display: grid; grid-template-columns: 5.5rem 1fr; column-gap: 0.9rem; padding: 1rem; }
+.case-shot { grid-area: 1 / 1 / span 2; }
+.case-shot img { width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top; border-radius: 8px; }
+.case-intro { display: contents; }
+.case .kind { align-self: end; margin: 0; padding-right: 2rem; font-size: 0.875rem; }
+.case h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.02em; line-height: 1.2; }
+.case .actions { grid-column: 1 / -1; grid-row: 4; justify-content: space-between; gap: 0.5rem 1rem; }
+.case .btn { min-height: 2.75rem; padding-inline: 1.05rem; font-size: 0.9063rem; }
+.case .text-link { font-size: 0.9063rem; }
+.case-close:focus-visible { outline-offset: 0; }
+.case dl { grid-column: 1 / -1; grid-row: 3; margin: 0.9rem 0 0.35rem; }
+.case dl div { padding-block: 0.55rem; border-top: 1px solid var(--line); }
+.case dt { font-size: 0.9063rem; font-weight: 700; }
+.case dd { margin: 0; color: var(--mute); font-size: 0.9063rem; line-height: 1.45; }
+/* Small to look at; ::after keeps a 44px touch area */
+.case-close { position: absolute; z-index: 2; top: 0.75rem; right: 0.75rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; color: var(--mute); }
+.case-close::after { content: ""; position: absolute; inset: -0.5rem; }
+.case-close:hover { color: var(--ink); }
+.case-close svg { width: 0.8rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 35rem) and (max-height: 43rem) {
+  .case-shot, .case dl div:last-child { display: none; }
+  .case-body { grid-template-columns: 1fr; padding: 0.9rem; }
+  .case dl { margin-top: 0.5rem; }
+  .case .btn, .case .text-link { font-size: 0.875rem; }
+  .case dl div { padding-block: 0.4rem; }
+  .case dt, .case dd { font-size: 0.875rem; line-height: 1.4; }
+}
+@media (min-width: 47.5rem), (min-width: 35.01rem) and (max-height: 30rem) {
+  .case-body { grid-template-columns: 19rem 1fr; grid-template-rows: auto 1fr; column-gap: 1.6rem; padding: 1.25rem; }
   .case-shot { grid-area: 1 / 1; }
-  .case-shot img { aspect-ratio: 1.6; }
-  .case-intro { grid-area: 2 / 1; }
-  .case dl { grid-area: 1 / 2 / span 2; margin: 0; padding-right: 2.75rem; }
-  .case dl div:first-child { border: 0; padding-top: 0.25rem; }
-  .case-close { position: absolute; float: none; top: 0.75rem; right: 0.75rem; margin: 0; background: none; color: var(--ink); }
-  .case-close:hover { color: var(--accent-text); }
+  .case-shot img { border-radius: 12px; }
+  .case-intro { display: block; grid-area: 2 / 1; }
+  .case .kind { margin-top: 0.9rem; font-size: 0.9375rem; }
+  .case h2 { margin-block: 0.15rem 0.8rem; font-size: 1.4rem; }
+  .case .actions { justify-content: start; }
+  .case dl { grid-area: 1 / 2 / span 2; margin: 0; padding-right: 2rem; }
+  .case dl div { padding-block: 0.7rem; }
+  .case dl div:first-child { border: 0; padding-top: 0.1rem; }
+}
+/* Phones held sideways */
+@media (min-width: 35.01rem) and (max-height: 30rem) {
+  .case-body { grid-template-columns: 11.5rem 1fr; padding: 0.9rem 1rem; }
+  .case .kind { margin-top: 0.5rem; }
+  .case h2 { margin-bottom: 0.4rem; font-size: 1.15rem; }
+  .case dl div { padding-block: 0.4rem; }
+  .case dt, .case dd { font-size: 0.875rem; line-height: 1.4; }
+}
+@media (min-width: 35.01rem) and (max-height: 24rem) {
+  .case dl div:last-child { display: none; }
+  .case .actions { gap: 0.2rem 1rem; }
 }
 
 ::view-transition-group(shot) { animation-duration: 0.55s; animation-timing-function: var(--out); }
