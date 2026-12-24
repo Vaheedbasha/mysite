@@ -146,13 +146,29 @@ picture { display: contents; }
 .shot img { width: 100%; border-radius: 13px; }
 .shot[data-case] { cursor: pointer; }
 .status { position: absolute; top: 1.35rem; right: 1.35rem; display: flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0.75rem; border-radius: 99px; background: #111113; color: #f6f3ee; font-size: 0.8125rem; font-weight: 650; }
-.status::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); }
-.status-live::before { background: #35c46d; }
+.status::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #35c46d; }
 .card-text { flex: 1; display: flex; flex-direction: column; padding: 1.4rem 1.6rem 1.35rem; }
 .kind { color: var(--accent-text); font-size: 0.9375rem; font-weight: 650; }
 .card-text h3 { margin-block: 0.3rem 0.6rem; }
 .card-text > p:not(.kind) { color: var(--mute); font-size: 1rem; margin-bottom: 1.25rem; }
 .card-text .actions { margin-top: auto; }
+
+/* Demo apps and the slim "launching soon" row */
+.app .card-text { padding: clamp(1.4rem, 2.4vw, 2rem); }
+.app h3 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); }
+.ticks { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9875rem; font-weight: 600; }
+.ticks li { display: flex; align-items: center; gap: 0.5rem; }
+.ticks li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
+.app .btn { min-height: 2.9rem; padding-inline: 1.4rem; font-size: 0.9375rem; }
+.app .pill { min-height: 2.9rem; }
+.soon-list { margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+.soon { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.75rem 1.1rem; padding: 0.9rem; border: 1px solid var(--line); border-radius: 18px; transition: border-color 0.3s; }
+.soon:hover { border-color: var(--accent); }
+.soon img { width: 100%; border-radius: 10px; }
+.soon-text b { display: block; font-size: 1.125rem; letter-spacing: -0.01em; }
+.soon-text span { color: var(--mute); font-size: 0.9875rem; line-height: 1.45; display: block; }
+.soon-status { display: flex; align-items: center; gap: 0.5rem; color: var(--accent-text); font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
+.soon:hover .arrow { transform: translate(2px, -2px); }
 
 /* Carousel: a swipeable row without script, a 3D arc with it */
 .work { overflow-x: clip; }
@@ -298,7 +314,7 @@ form .btn { width: 100%; }
 
 @media (min-width: 62.5rem) {
   .head { grid-template-columns: 3fr 2fr; align-items: end; }
-  .cards { grid-template-columns: repeat(3, 1fr); }
+  .soon { grid-template-columns: 8.5rem 1fr auto auto; gap: 1.75rem; padding-right: 1.75rem; }
   .slide .card-text { display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; align-items: center; }
   .slide .card-text > * { grid-column: 1; }
   .slide .card-text > p:not(.kind) { margin: 0; }
@@ -334,15 +350,15 @@ form .btn { width: 100%; }
   .quote { text-align: left; transform: none; }
   .social { justify-content: center; }
   .art { max-width: 17rem; }
+  .soon .soon-status { grid-column: 1 / 3; grid-row: 2; }
+  .soon .text-link { grid-column: 1 / 3; grid-row: 2; justify-self: end; }
   .stats { margin-top: 2rem; }
   .stats div { flex-direction: column; justify-content: center !important; gap: 0.35rem; text-align: center; }
   .stats dt { font-size: 0.9375rem; }
 }
 
-/* Phones: demos become a swipe row, services sit beside their object */
+/* Phones: tighter service cards */
 @media (max-width: 39.99rem) {
-  .cards-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-  .cards-row .item { flex: 0 0 82%; scroll-snap-align: start; }
   .service { padding: 1.4rem; }
   .craft { padding-bottom: 8.75rem; }
   .object-slot { height: 9.5rem; margin-bottom: 0.5rem; }

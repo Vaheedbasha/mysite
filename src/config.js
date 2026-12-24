@@ -27,7 +27,8 @@ export const SITE = {
 
   /* ---------------------------------------------------------------------
      Projects
-     status: "Live" -> carousel. Anything else goes under "Demos and coming soon".
+     status: "Live" -> carousel. "Demo" -> large app card, with `points` and a
+     closer screenshot named <slug>-close.webp. Anything else -> slim row below the apps.
      case:  optional. Adds a case study window. Only write what is true.
      --------------------------------------------------------------------- */
   projects: [
@@ -111,6 +112,7 @@ export const SITE = {
       url: "https://aqua-louse-772157.hostingersite.com/",
       linkLabel: "Open demo",
       summary: "A coaching centre’s registers, moved into one app: students, batches, attendance, fees and receipts.",
+      points: ["Attendance in a tap", "Part payments tracked", "Numbered receipts"],
       stack: "HTML, CSS, JavaScript, PHP, MySQL",
       case: [
         ["The problem", "Coaching centres often run on paper registers, so attendance, dues and receipts end up in different places."],
@@ -126,6 +128,7 @@ export const SITE = {
       url: "https://lavenderblush-barracuda-324357.hostingersite.com/",
       linkLabel: "Open demo",
       summary: "Wholesale vegetable ordering for hotels, restaurants and homes, from today’s prices to checkout.",
+      points: ["Today’s prices", "English, Hindi and Telugu", "Order tracking"],
       stack: "HTML, CSS, JavaScript, PHP, MySQL",
       case: [
         ["The problem", "Buying vegetables in bulk usually means an early market trip or a long phone call."],

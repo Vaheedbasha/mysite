@@ -9,8 +9,8 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(SITE.whatsa
 const ext = 'target="_blank" rel="noopener"';
 const newTab = '<span class="sr">(opens in a new tab)</span>';
 
-const shot = (p, sizes, alt = "") =>
-  `<img src="/images/projects/${p.slug}-800.webp" srcset="/images/projects/${p.slug}-800.webp 800w, /images/projects/${p.slug}.webp 1600w" sizes="${sizes}" width="1600" height="1000" loading="lazy" decoding="async" alt="${esc(alt)}">`;
+const shot = (p, sizes, alt = "", file = p.slug) =>
+  `<img src="/images/projects/${file}-800.webp" srcset="/images/projects/${file}-800.webp 800w, /images/projects/${file}.webp 1600w" sizes="${sizes}" width="1600" height="1000" loading="lazy" decoding="async" alt="${esc(alt)}">`;
 
 const nav = [["Work", "work"], ["Services", "services"], ["Process", "process"], ["About", "about"], ["Contact", "contact"]];
 const navLinks = nav.map(([label, id]) => `<a href="#${id}">${label}</a>`).join("");
@@ -28,15 +28,37 @@ const arc = (p) => {
   return `--o:${o};--far:${Math.abs(o)};z-index:${1000 - Math.abs(o) * 100}`;
 };
 const card = (p) => `
-<li ${isLive(p) ? `class="slide" style="${arc(p)}"` : 'class="item"'}><article class="card" data-tilt>
-  <div class="shot"${p.case ? ` data-case="${p.slug}"` : ""}>${shot(p, isLive(p) ? "(min-width: 1000px) 720px, 84vw" : "(min-width: 1000px) 400px, 92vw", `${p.name} home page`)}<span class="status status-${isLive(p) ? "live" : "other"}">${esc(p.status)}</span></div>
+<li class="slide" style="${arc(p)}"><article class="card" data-tilt>
+  <div class="shot"${p.case ? ` data-case="${p.slug}"` : ""}>${shot(p, "(min-width: 1000px) 720px, 84vw", `${p.name} home page`)}<span class="status">${esc(p.status)}</span></div>
   <div class="card-text">
     <p class="kind">${esc(p.kind)}</p>
     <h3>${esc(p.name)}</h3>
     <p>${esc(p.summary)}</p>
     <div class="actions">${p.case ? `<button class="pill" type="button" data-case="${p.slug}">Case study<span class="sr">: ${esc(p.name)}</span></button>` : ""}<a class="text-link" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}${arrow}${newTab}</a></div>
   </div>
-</article>${isLive(p) ? '<i class="shade"></i>' : ""}</li>`;
+</article><i class="shade"></i></li>`;
+
+// Demo apps: a large card with a closer screenshot
+const appCard = (p) => `
+<li class="item"><article class="card app" data-tilt>
+  <div class="shot" data-case="${p.slug}">${shot(p, "(min-width: 1000px) 620px, 92vw", `${p.name} in use`, `${p.slug}-close`)}</div>
+  <div class="card-text">
+    <p class="kind">${esc(p.kind)}</p>
+    <h3>${esc(p.name)}</h3>
+    <p>${esc(p.summary)}</p>
+    <ul class="ticks">${p.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="actions"><a class="btn" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}<span class="sr">: ${esc(p.name)}</span>${newTab}</a><button class="pill" type="button" data-case="${p.slug}">Case study<span class="sr">: ${esc(p.name)}</span></button></div>
+  </div>
+</article></li>`;
+
+// Anything not live yet: one slim row
+const soonRow = (p) => `
+<li><a class="soon" href="${esc(p.url)}" ${ext}>
+  ${shot(p, "160px")}
+  <span class="soon-text"><b>${esc(p.name)}</b><span>${esc(p.summary)}</span></span>
+  <span class="soon-status">${esc(p.status)}</span>
+  <span class="text-link">${esc(p.linkLabel)}${arrow}${newTab}</span>
+</a></li>`;
 
 const caseStudy = (p) => `
 <dialog class="case" id="case-${p.slug}" aria-labelledby="case-title-${p.slug}">
@@ -118,8 +140,9 @@ export const renderBody = () => `
         <button class="round" type="button" data-go="1" aria-label="Next website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
       </div>
     </div>
-    <div class="head head-sub"><h2>Demos and coming soon</h2><p>Two web apps you can try, and a finished site waiting for its own domain.</p></div>
-    <ul class="cards cards-row">${SITE.projects.filter((p) => !isLive(p)).map(card).join("")}</ul>
+    <div class="head head-sub"><h2>Web apps you can try</h2><p>Beyond business websites, I build tools for daily work. Open a demo and look around.</p></div>
+    <ul class="cards">${SITE.projects.filter(isDemo).map(appCard).join("")}</ul>
+    <ul class="soon-list">${SITE.projects.filter((p) => !isLive(p) && !isDemo(p)).map(soonRow).join("")}</ul>
   </div></section>
 
   <section class="services" id="services"><div class="wrap">
