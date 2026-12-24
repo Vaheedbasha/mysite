@@ -29,7 +29,7 @@ const arc = (p) => {
 };
 const card = (p) => `
 <li class="slide" style="${arc(p)}"><article class="card" data-tilt>
-  <div class="shot"${p.case ? ` data-case="${p.slug}"` : ""}>${shot(p, "(min-width: 1000px) 720px, 84vw", `${p.name} home page`)}<span class="status">${esc(p.status)}</span></div>
+  <div class="shot"${p.case ? ` data-case="${p.slug}"` : ""}>${shot(p, "(min-width: 1000px) 560px, 76vw", `${p.name} home page`)}<span class="status">${esc(p.status)}</span></div>
   <div class="card-text">
     <p class="kind">${esc(p.kind)}</p>
     <h3>${esc(p.name)}</h3>
@@ -64,11 +64,13 @@ const caseStudy = (p) => `
 <dialog class="case" id="case-${p.slug}" aria-labelledby="case-title-${p.slug}">
   <div class="case-body">
     <button class="case-close" type="button" data-close aria-label="Close case study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <div class="case-shot">${shot(p, "(min-width: 1000px) 960px, 100vw", `${p.name} home screen`)}</div>
+    <div class="case-shot">${shot(p, "(min-width: 760px) 360px, 92vw", `${p.name} home screen`)}</div>
+    <div class="case-intro">
     <p class="kind">${esc(p.kind)}</p>
     <h2 id="case-title-${p.slug}">${esc(p.name)}</h2>
-    <dl>${p.case.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}<div><dt>Built with</dt><dd>${esc(p.stack)}</dd></div></dl>
     <div class="actions"><a class="btn" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}${newTab}</a><a class="text-link" href="#contact" data-close>Start something similar</a></div>
+    </div>
+    <dl>${p.case.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}<div><dt>Built with</dt><dd>${esc(p.stack)}</dd></div></dl>
   </div>
 </dialog>`;
 
