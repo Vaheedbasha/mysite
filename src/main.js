@@ -94,18 +94,38 @@ for (const el of $$("[data-tilt]")) {
   const slides = $$(".slide", track);
   const dots = $$(".dots button", carousel);
   const n = slides.length;
-  let current = 0, drag = null, moved = false;
+  const shades = slides.map((s) => $(".shade", s));
+  let current = 0, pos = 0, glide = 0, drag = null, moved = false;
 
-  const place = (pos) => slides.forEach((slide, i) => {
+  // `pos` is the point of the arc at the front. A card is fully faded by the
+  // time it reaches the back, which is where it changes sides unseen.
+  const place = () => slides.forEach((slide, i) => {
     const o = ((((i - pos + n / 2) % n) + n) % n) - n / 2; // shortest way round
     const far = Math.abs(o);
-    slide.style.setProperty("--o", o.toFixed(3));
-    slide.style.setProperty("--far", far.toFixed(3));
-    slide.style.zIndex = Math.round(20 - far * 4);
+    // Neighbours part early, so they do not overlap at the moment they swap order
+    const x = Math.sign(o) * (far < 1 ? 60 * Math.sin((far * Math.PI) / 2) + 9 * Math.sin(far * Math.PI) : 60 * far);
+    slide.style.transform = `translateX(${x.toFixed(2)}%) translateZ(${(far * -260).toFixed(1)}px) rotateY(${(o * -24).toFixed(2)}deg)`;
+    slide.style.opacity = clamp(3 - far).toFixed(3);
+    slide.style.zIndex = Math.round(1000 - far * 100);
+    shades[i].style.opacity = (Math.min(far, 1.4) * 0.5).toFixed(3);
   });
+  const glideTo = (to) => {
+    cancelAnimationFrame(glide);
+    const from = pos;
+    const way = ((((to - from + n / 2) % n) + n) % n) - n / 2;
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const t = clamp((now - start) / 1000);
+      pos = from + way * (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+      place();
+      if (t < 1) glide = requestAnimationFrame(step);
+    };
+    if (Math.abs(way) > 0.001) glide = requestAnimationFrame(step);
+  };
   const go = (to) => {
     current = (to + n) % n;
-    place(current);
+    glideTo(current);
     slides.forEach((s, i) => { s.inert = i !== current; });
     dots.forEach((d, i) => {
       d.classList.toggle("is-on", i === current);
@@ -114,7 +134,15 @@ for (const el of $$("[data-tilt]")) {
   };
   const hold = (why, on) => carousel.classList.toggle(`hold-${why}`, on);
 
+  place();
   go(0);
+  // Have every screenshot ready before the carousel is reached, so none blinks in
+  const ready = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    ready.disconnect();
+    for (const img of $$(".shot img", track)) { img.loading = "eager"; img.decode().catch(() => {}); }
+  }, { rootMargin: "900px" });
+  ready.observe(track);
   carousel.addEventListener("animationend", (e) => { if (e.target.closest(".dots")) go(current + 1); });
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
   $$("[data-go]", carousel).forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
@@ -129,7 +157,7 @@ for (const el of $$("[data-tilt]")) {
   // Swipe or drag
   track.addEventListener("pointerdown", (e) => {
     if (e.button) return;
-    drag = { x: e.clientX, id: e.pointerId };
+    drag = { x: e.clientX, id: e.pointerId, from: pos };
     moved = false;
   });
   addEventListener("pointermove", (e) => {
@@ -138,7 +166,9 @@ for (const el of $$("[data-tilt]")) {
     if (!moved && Math.abs(dx) < 8) return;
     moved = true;
     hold("drag", true);
-    place(current - dx / (slides[0].offsetWidth * 0.8));
+    cancelAnimationFrame(glide);
+    pos = drag.from - dx / (slides[0].offsetWidth * 0.8);
+    place();
   }, { passive: true });
   const drop = (e) => {
     if (!drag || e.pointerId !== drag.id) return;

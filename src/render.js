@@ -25,7 +25,7 @@ const arc = (p) => {
   const n = SITE.projects.filter(isLive).length;
   const i = SITE.projects.filter(isLive).indexOf(p);
   const o = i >= n / 2 ? i - n : i;
-  return `--o:${o};--far:${Math.abs(o)};z-index:${20 - Math.abs(o) * 4}`;
+  return `--o:${o};--far:${Math.abs(o)};z-index:${1000 - Math.abs(o) * 100}`;
 };
 const card = (p) => `
 <li ${isLive(p) ? `class="slide" style="${arc(p)}"` : 'class="item"'}><article class="card" data-tilt>
@@ -36,7 +36,7 @@ const card = (p) => `
     <p>${esc(p.summary)}</p>
     <div class="actions">${p.case ? `<button class="pill" type="button" data-case="${p.slug}">Case study<span class="sr">: ${esc(p.name)}</span></button>` : ""}<a class="text-link" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}${arrow}${newTab}</a></div>
   </div>
-</article></li>`;
+</article>${isLive(p) ? '<i class="shade"></i>' : ""}</li>`;
 
 const caseStudy = (p) => `
 <dialog class="case" id="case-${p.slug}" aria-labelledby="case-title-${p.slug}">
