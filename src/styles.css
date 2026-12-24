@@ -256,9 +256,7 @@ html:not([data-theme]) .controls { display: none; }
 .skills > p { padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--mute); }
 
 /* Contact */
-.hello { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
-.face { flex: none; width: 4.75rem; height: 4.75rem; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #ff9a33, #7a3300); }
-.face img { width: 190%; max-width: none; margin: 0 0 0 -45%; }
+.hello { margin-bottom: 1.75rem; }
 .hello p { color: var(--mute); line-height: 1.45; }
 .hello b { display: block; color: var(--ink); font-size: 1.125rem; }
 .contact { background: radial-gradient(48rem 28rem at 74% 50%, var(--halo-far), transparent); }

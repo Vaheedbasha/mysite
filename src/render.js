@@ -171,7 +171,7 @@ export const renderBody = () => `
 
   <section class="contact" id="contact"><div class="wrap contact-grid">
     <div>
-      <div class="hello"><span class="face"><img src="/images/portrait-640.webp" width="640" height="846" loading="lazy" decoding="async" alt=""></span><p><b>${esc(SITE.name)}</b>I read and answer every message myself.</p></div>
+      <div class="hello"><p><b>${esc(SITE.name)}</b>I read and answer every message myself.</p></div>
       <h2>Have a project in mind?</h2>
       <p>Tell me what your business does and what the site needs to achieve. I’ll reply with honest advice, a rough timeline and a clear next step.</p>
       <ul class="channels">
