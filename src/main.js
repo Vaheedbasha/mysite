@@ -93,7 +93,6 @@ for (const el of $$("[data-tilt]")) {
   const track = $(".slides", carousel);
   const slides = $$(".slide", track);
   const dots = $$(".dots button", carousel);
-  const play = $(".play", carousel);
   const n = slides.length;
   let current = 0, drag = null, moved = false;
 
@@ -119,11 +118,6 @@ for (const el of $$("[data-tilt]")) {
   carousel.addEventListener("animationend", (e) => { if (e.target.closest(".dots")) go(current + 1); });
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
   $$("[data-go]", carousel).forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
-  play.addEventListener("click", () => {
-    const paused = !carousel.classList.contains("hold-user");
-    hold("user", paused);
-    play.setAttribute("aria-label", paused ? "Play slides" : "Pause slides");
-  });
 
   // Wait while someone is looking closely, or cannot see it
   track.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold("hover", true); });
@@ -245,13 +239,7 @@ async function start3D() {
   try {
     const { createHero, createObjects } = await import("./scene.js");
     await createHero($(".hero"), $(".name canvas"), $(".wordmark"));
-    const stage = $(".service-stage");
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      near.disconnect();
-      createObjects($(".objects"), $$("[data-object]"));
-    }, { rootMargin: "500px" });
-    near.observe(stage);
+    await createObjects($(".objects"), $$("[data-object]")); // ready before anyone scrolls there
   } catch (err) {
     console.warn("3D is not available, showing the flat version.", err);
   }

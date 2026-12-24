@@ -2,16 +2,20 @@
    Both share one studio (light panels reflected in dark metal) and only draw
    frames while they are on screen and something is actually moving. */
 import {
-  BoxGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, NoToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight,
-  Path, Scene, Shape, TorusGeometry, Vector2, WebGLRenderer,
+  BoxGeometry, CompressedCubeTexture, CylinderGeometry, DataUtils, DirectionalLight, ExtrudeGeometry, Group, HalfFloatType,
+  LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, NoToneMapping, PerspectiveCamera, PointLight,
+  Path, RGBAFormat, Scene, Shape, TorusGeometry, Vector2, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LETTERS, WORD_WIDTH } from "./letters.js";
+import studioUrl from "./studio.webp";
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const ease = (t) => 1 - (1 - t) ** 4;
+
+/* Lets the page scroll and respond between pieces of setup work. */
+const breathe = () => new Promise((done) => setTimeout(done, 24));
 
 function createRenderer(canvas) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
@@ -19,24 +23,37 @@ function createRenderer(canvas) {
   return renderer;
 }
 
-/* Light panels. Metal shows nothing but reflections, so these are the lighting. */
-function studio(renderer) {
-  const room = new Scene();
-  const panel = (color, power, w, h, x, y, z) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color }));
-    m.material.color.multiplyScalar(power);
-    m.position.set(x, y, z);
-    m.lookAt(0, 0, 0);
-    room.add(m);
+/* Studio light, reflected by the metal. Calculating it takes over a second on
+   some laptops, so tools/bake-studio.js does it once and the result is loaded
+   here: one row per blur level (64 to 8 px), one column per cube face. */
+const studioPixels = (async () => {
+  const blob = await (await fetch(studioUrl)).blob();
+  const bitmap = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const canvas = Object.assign(document.createElement("canvas"), { width: bitmap.width, height: bitmap.height });
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(bitmap, 0, 0);
+  const light = Uint16Array.from({ length: 256 }, (_, v) => DataUtils.toHalfFloat((v / 255) ** 2 * 8));
+  const read = (x, y, size) => {
+    const { data } = ctx.getImageData(x, y, size, size);
+    const half = new Uint16Array(data.length);
+    for (let i = 0; i < data.length; i++) half[i] = i % 4 === 3 ? 15360 : light[data[i]]; // 15360 is 1.0
+    return { data: half, width: size, height: size };
   };
-  panel("#ff8a14", 8, 5, 9, 9, 1, 5);
-  panel("#fff1df", 5, 14, 2.5, -2, 9, 5);
-  panel("#ffd9b0", 1.6, 4, 8, -10, 0, 4);
-  panel("#ff6a00", 5, 14, 2, 0, -8, 3);
-  panel("#f2d9bd", 0.55, 16, 9, -3, 3, 11); // soft front fill, so faces never go black
-  const pmrem = new PMREMGenerator(renderer);
-  const map = pmrem.fromScene(room, 0.035).texture;
-  pmrem.dispose();
+  // The two sharpest levels are for mirrors, which nothing here is.
+  const unused = [256, 128].map((size) => ({ data: new Uint16Array(size * size * 4), width: size, height: size }));
+  return Array.from({ length: 6 }, (_, face) => {
+    let y = 0;
+    const mipmaps = [64, 32, 16, 8].map((size) => { y += size; return read(face * size, y - size, size); });
+    return { width: 256, height: 256, mipmaps: [...unused, ...mipmaps] };
+  });
+})();
+async function studio() {
+  const map = new CompressedCubeTexture(await studioPixels, RGBAFormat, HalfFloatType);
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.isPMREMTexture = true;
+  map.isRenderTargetTexture = true; // faces are already the right way round
+  map.needsUpdate = true;
   return map;
 }
 
@@ -57,7 +74,9 @@ function createLoop(el, step) {
 export async function createHero(hero, canvas, wordmark) {
   const renderer = createRenderer(canvas);
   const scene = new Scene();
-  scene.environment = studio(renderer);
+  await breathe();
+  scene.environment = await studio();
+  await breathe();
   const camera = new PerspectiveCamera(24, 1, 10, 9000);
   const material = new MeshStandardMaterial({ color: "#ff9a35", metalness: 0.82, roughness: 0.26, emissive: "#ff4d00", emissiveIntensity: 0.2 });
   const lamp = new PointLight("#ff9f45", 0, 0, 0);
@@ -66,7 +85,9 @@ export async function createHero(hero, canvas, wordmark) {
   // The scene is measured in CSS pixels, so letters land exactly on the flat ones.
   const word = new Group();
   scene.add(word);
-  const letters = LETTERS.map(({ w, x, outer, holes }) => {
+  const letters = [];
+  for (const { w, x, outer, holes } of LETTERS) {
+    await breathe();
     const shape = new Shape(outer.map(([a, b]) => new Vector2(a - w / 2, b - 50)));
     shape.holes = holes.map((h) => new Path(h.map(([a, b]) => new Vector2(a - w / 2, b - 50))));
     const raw = new ExtrudeGeometry(shape, { depth: 17, bevelSize: 1.1, bevelOffset: -1.1, bevelThickness: 1.4, bevelSegments: 3 });
@@ -74,8 +95,8 @@ export async function createHero(hero, canvas, wordmark) {
     const mesh = new Mesh(toCreasedNormals(raw, 0.2), material);
     mesh.position.set(x + w / 2 - WORD_WIDTH / 2, 0, 0);
     word.add(mesh);
-    return mesh;
-  });
+    letters.push(mesh);
+  }
 
   let W = 1, H = 1, scale = 1;
   const resize = () => {
@@ -144,10 +165,10 @@ export async function createHero(hero, canvas, wordmark) {
   hero.addEventListener("pointerleave", release);
   hero.addEventListener("pointercancel", release);
   addEventListener("scroll", wake, { passive: true });
-  new ResizeObserver(() => { resize(); renderer.render(scene, camera); wake(); }).observe(canvas);
-
   resize();
   await renderer.compileAsync(scene, camera);
+  await breathe();
+  new ResizeObserver(() => { resize(); renderer.render(scene, camera); wake(); }).observe(canvas);
   canvas.addEventListener("webglcontextlost", () => hero.classList.remove("is-3d"));
   canvas.addEventListener("webglcontextrestored", () => { hero.classList.add("is-3d"); wake(); });
   hero.classList.add("is-3d");
@@ -214,11 +235,13 @@ function buildObjects() {
 }
 
 /* One canvas over the whole grid draws an object into each card's slot. */
-export function createObjects(canvas, cards) {
+export async function createObjects(canvas, cards) {
   const renderer = createRenderer(canvas);
   renderer.setScissorTest(true);
   const scene = new Scene();
-  scene.environment = studio(renderer);
+  await breathe();
+  scene.environment = await studio();
+  await breathe();
   const key = new DirectionalLight("#fff0dd", 1.4);
   key.position.set(-3, 5, 6);
   scene.add(key);
@@ -226,6 +249,14 @@ export function createObjects(canvas, cards) {
   camera.position.z = 8.6;
   const objects = buildObjects();
   scene.add(...objects);
+  await breathe();
+  await renderer.compileAsync(scene, camera);
+  for (const object of objects) { // draw each once now, so the first look is instant
+    await breathe();
+    object.visible = true;
+    renderer.render(scene, camera);
+    object.visible = false;
+  }
 
   const rest = { x: 0.24, y: -0.5 };
   const items = cards.map((card, i) => ({

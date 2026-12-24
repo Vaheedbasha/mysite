@@ -1,6 +1,7 @@
 /* Turns src/config.js into HTML at build time. */
 import { SITE } from "./config.js";
 import { icon } from "./icons.js";
+import { craft, stepArt } from "./visuals.js";
 import { WORD_WIDTH, letterPaths } from "./letters.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -115,11 +116,10 @@ export const renderBody = () => `
         <button class="round" type="button" data-go="-1" aria-label="Previous website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <div class="dots">${live.map((p) => `<button type="button" aria-label="Show ${esc(p.name)}"><i></i></button>`).join("")}</div>
         <button class="round" type="button" data-go="1" aria-label="Next website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-        <button class="round play" type="button" aria-label="Pause slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M9 7v10M15 7v10"/><path class="p2" d="m9 6.5 8 5.5-8 5.5Z"/></svg></button>
       </div>
     </div>
     <div class="head head-sub"><h2>Demos and coming soon</h2><p>Two web apps you can try, and a finished site waiting for its own domain.</p></div>
-    <ul class="cards">${SITE.projects.filter((p) => !isLive(p)).map(card).join("")}</ul>
+    <ul class="cards cards-row">${SITE.projects.filter((p) => !isLive(p)).map(card).join("")}</ul>
   </div></section>
 
   <section class="services" id="services"><div class="wrap">
@@ -129,7 +129,7 @@ export const renderBody = () => `
 
   <section class="process" id="process"><div class="wrap">
     <div class="head"><h2>Five steps, complete clarity</h2><p>You always know what is happening now and what comes next.</p></div>
-    <ol class="steps">${SITE.process.map((s, i) => `<li><span class="node">${i + 1}</span><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join("")}</ol>
+    <ol class="steps">${SITE.process.map((s, i) => `<li><span class="node">${i + 1}</span><div>${stepArt[i] ?? ""}<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join("")}</ol>
   </div></section>
 
   <section class="about" id="about"><div class="wrap about-grid">
@@ -138,13 +138,17 @@ export const renderBody = () => `
       ${about.text.map((t) => `<p>${esc(t)}</p>`).join("")}
     </div>
     <div class="card skills" data-tilt>
-      ${about.skills.map(([group, ...items]) => `<h3>${esc(group)}</h3><ul>${items.map(([i, label]) => `<li class="s-${i}">${icon(i)}${esc(label)}</li>`).join("")}</ul>`).join("")}
+      ${craft}
+      <div class="skill-rows">
+      ${about.skills.map(([group, ...items]) => `<div><h3>${esc(group)}</h3><ul>${items.map(([i, label]) => `<li class="s-${i}">${icon(i)}${esc(label)}</li>`).join("")}</ul></div>`).join("")}
+      </div>
       <p>Currently learning ${esc(about.learning)}</p>
     </div>
   </div></section>
 
   <section class="contact" id="contact"><div class="wrap contact-grid">
     <div>
+      <div class="hello"><span class="face"><img src="/images/portrait-640.webp" width="640" height="846" loading="lazy" decoding="async" alt=""></span><p><b>${esc(SITE.name)}</b>I read and answer every message myself.</p></div>
       <h2>Have a project in mind?</h2>
       <p>Tell me what your business does and what the site needs to achieve. I’ll reply with honest advice, a rough timeline and a clear next step.</p>
       <ul class="channels">
