@@ -24,3 +24,6 @@ portrait.webp
 # Python cache (tools/)
 __pycache__/
 *.pyc
+
+# Build output
+dist/

@@ -12,6 +12,5 @@ contact.php
 # Server config and docs that are not part of the site
 .htaccess
 README.md
-images/projects/README.md
 tools/
 .claude/

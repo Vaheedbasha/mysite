@@ -26,8 +26,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = ROOT / "images" / "portrait.png"
-DEFAULT_OUT = ROOT / "images" / "portrait.webp"
+DEFAULT_SRC = ROOT / "tools" / "portrait.png"
+DEFAULT_OUT = ROOT / "public" / "images" / "portrait.webp"
 
 # Sentinel colour used while flood-filling; never survives into the output.
 KEY = (255, 0, 255)
