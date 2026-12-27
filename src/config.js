@@ -95,6 +95,15 @@ export const SITE = {
       ],
     },
     {
+      slug: "brillify",
+      name: "Brillify Packers and Movers",
+      kind: "Moving and packing",
+      summary: "A Gandhinagar moving company’s site, with a quote form on the first screen and a page for each service.",
+      status: "Live",
+      url: "https://brillifypackers.in/",
+      linkLabel: "Visit site",
+    },
+    {
       slug: "cool-logistics",
       name: "Cool Logistics",
       kind: "Logistics",

@@ -154,8 +154,8 @@ picture { display: contents; }
 .card-text .actions { margin-top: auto; }
 
 /* Currently working on */
-.now { padding-top: clamp(2rem, 4vw, 3.5rem); }
-.now + .work { padding-top: clamp(3rem, 5vw, 4.5rem); }
+section.now { padding-block: clamp(1.75rem, 3vw, 2.5rem) 0; }
+.now + section.work { padding-top: clamp(3rem, 5vw, 4.5rem); }
 .now .card { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.9rem 1.1rem; padding: 0.9rem; }
 .now .shot { padding: 0; }
 .now .shot img { aspect-ratio: 1.6; object-fit: cover; object-position: top left; border-radius: 10px; }
