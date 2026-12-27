@@ -60,6 +60,18 @@ const soonRow = (p) => `
   <span class="text-link">${esc(p.linkLabel)}${arrow}${newTab}</span>
 </a></li>`;
 
+// Work in progress: a slim strip above the live projects
+const nowStrip = (p) => `
+<section class="now" id="now" aria-labelledby="now-title"><div class="wrap"><article class="card">
+  <div class="shot" data-case="${p.slug}">${shot(p, "(min-width: 640px) 220px, 92vw", `${p.name} dashboard with sample data`)}</div>
+  <div class="now-text">
+    <p class="kind">Currently working on</p>
+    <h2 id="now-title">${esc(p.name)}</h2>
+    <p>${esc(p.summary)}</p>
+  </div>
+  <button class="pill" type="button" data-case="${p.slug}">See details<span class="sr">: ${esc(p.name)}</span></button>
+</article></div></section>`;
+
 const caseStudy = (p) => `
 <dialog class="case" id="case-${p.slug}" aria-labelledby="case-title-${p.slug}">
   <div class="case-body">
@@ -68,7 +80,7 @@ const caseStudy = (p) => `
     <div class="case-intro">
     <p class="kind">${esc(p.kind)}</p>
     <h2 id="case-title-${p.slug}">${esc(p.name)}</h2>
-    <div class="actions"><a class="btn" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}${newTab}</a><a class="text-link" href="#contact" data-close>Start something similar</a></div>
+    <div class="actions">${p.url ? `<a class="btn" href="${esc(p.url)}" ${ext}>${esc(p.linkLabel)}${newTab}</a>` : ""}<a class="${p.url ? "text-link" : "btn"}" href="#contact" data-close>Start something similar</a></div>
     </div>
     <dl>${p.case.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}<div><dt>Built with</dt><dd>${esc(p.stack)}</dd></div></dl>
   </div>
@@ -84,7 +96,7 @@ const service = (s) => `
   <p class="points">${esc(s.points)}</p>
 </li>`;
 
-const cases = SITE.projects.filter((p) => p.case);
+const cases = [SITE.current, ...SITE.projects].filter((p) => p?.case);
 const { hero, about } = SITE;
 
 export const renderBody = () => `
@@ -131,6 +143,8 @@ export const renderBody = () => `
       <div><dt>Launching soon</dt><dd>${count((p) => !isLive(p) && !isDemo(p))}</dd></div>
     </dl>
   </section>
+
+${SITE.current ? nowStrip(SITE.current) : ""}
 
   <section class="work" id="work"><div class="wrap">
     <div class="head"><h2>Live projects, not mockups</h2><p>Real client websites, online now. Open any of them and see for yourself.</p></div>

@@ -153,6 +153,20 @@ picture { display: contents; }
 .card-text > p:not(.kind) { color: var(--mute); font-size: 1rem; margin-bottom: 1.25rem; }
 .card-text .actions { margin-top: auto; }
 
+/* Currently working on */
+.now { padding-top: clamp(2rem, 4vw, 3.5rem); }
+.now + .work { padding-top: clamp(3rem, 5vw, 4.5rem); }
+.now .card { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.9rem 1.1rem; padding: 0.9rem; }
+.now .shot { padding: 0; }
+.now .shot img { aspect-ratio: 1.6; object-fit: cover; object-position: top left; border-radius: 10px; }
+.now .kind { display: flex; align-items: center; gap: 0.5rem; }
+.now .kind::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); }
+.now h2 { margin-block: 0.1rem 0.2rem; font-size: clamp(1.15rem, 1.8vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.2; }
+.now-text > p:last-child { color: var(--mute); font-size: 0.9688rem; line-height: 1.45; }
+.now .pill { grid-column: 1 / -1; justify-content: center; }
+@media (max-width: 39.99rem) { .now-text { display: contents; } .now .kind { grid-area: 1 / 2; align-self: end; } .now h2 { grid-area: 2 / 2; align-self: start; } .now .shot { grid-area: 1 / 1 / span 2; } .now .card { row-gap: 0.1rem; } .now-text > p:last-child { grid-column: 1 / -1; margin-block: 0.6rem 0.8rem; } }
+@media (min-width: 40rem) { .now .card { grid-template-columns: 11rem 1fr auto; gap: 1.6rem; padding-right: 1.75rem; } .now .pill { grid-column: auto; } }
+
 /* Demo apps and the slim "launching soon" row */
 .app .shot img { aspect-ratio: 2.1; max-height: max(9.5rem, 27svh); object-fit: cover; object-position: top; }
 .app .card-text { padding: 1.1rem 1.4rem 1.25rem; }

@@ -26,6 +26,23 @@ export const SITE = {
   },
 
   /* ---------------------------------------------------------------------
+     Currently working on: a slim strip above the live projects.
+     Set to null to hide it. Screenshots must only show made-up data.
+     --------------------------------------------------------------------- */
+  current: {
+    slug: "vasavi-stores",
+    name: "Vasavi Pipes Stores Management",
+    kind: "Inventory system",
+    stack: "PHP, Laravel, Livewire, Tailwind CSS, MariaDB",
+    summary: "A web app for a pipe factory’s stores: what came in, which machine used it, and what is left.",
+    case: [
+      ["The problem", "On spreadsheets, stock can go negative, entries get changed later, and nobody can say who issued what to which machine."],
+      ["What I’m building", "Every receipt and issue is a posted entry. Mistakes are reversed with a reason, never deleted, so the stock and its value can always be traced."],
+      ["Who sees what", "Stores operators work with quantities only. Admins approve new items and see costs and reports."],
+    ],
+  },
+
+  /* ---------------------------------------------------------------------
      Projects
      status: "Live" -> carousel. "Demo" -> large app card, with `points` and a
      closer screenshot named <slug>-close.webp. Anything else -> slim row below the apps.
