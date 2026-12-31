@@ -228,7 +228,7 @@ export const renderHead = () => {
   const website = { "@type": "WebSite", "@id": `${url}/#website`, url: `${url}/`, name: SITE.name, publisher: { "@id": `${url}/#vaheed` } };
   return `<title>${esc(SITE.title)}</title>
 <meta name="description" content="${esc(SITE.description)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large">${SITE.googleVerification ? `\n<meta name="google-site-verification" content="${esc(SITE.googleVerification)}">` : ""}
 <link rel="canonical" href="${url}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE.name)}">

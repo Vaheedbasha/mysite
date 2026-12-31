@@ -13,6 +13,7 @@ export const SITE = {
   whatsappText: "Hi Vaheed, I'd like to discuss a website project.",
   linkedin: "https://www.linkedin.com/in/vaheed-basha/",
   github: "https://github.com/Vaheedbasha",
+  googleVerification: "V3R9T2NcTMjWA-oSXJix97oXnZlZEwcn1emcCI4qt4I", // proves to Google Search Console that you own the site. Do not remove
 
   title: "Vaheed Basha | Web Developer in India for Business Websites & Web Apps",
   description:
